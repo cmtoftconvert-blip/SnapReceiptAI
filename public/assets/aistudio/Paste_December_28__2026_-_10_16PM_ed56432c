@@ -1,0 +1,1923 @@
+# SNAPRECEIPT AI
+## Complete Product Requirements Document (PRD), Technical Specification & AI Development Brief
+
+**Document version:** 1.0  
+**Product:** SnapReceipt AI  
+**Platform:** Android  
+**Primary market:** United States  
+**Primary audience:** Everyday US consumers and families  
+**Business model:** Free application supported by Google AdMob advertisements, with optional premium features in a future version  
+**Development approach:** Native Android application with AI-powered receipt processing  
+**Proposed application ID:** `com.snapreceipt.ai`  
+**Proposed technology stack:** Kotlin, Jetpack Compose, MVVM, Room, ML Kit, Firebase and a secure AI backend.
+
+---
+
+# PART 1 — INSTRUCTIONS TO GOOGLE GEMINI
+
+## 1.1 Your role
+
+Act as a senior Android application architect, product designer, Kotlin developer, AI engineer, backend developer, database architect, security engineer and quality assurance specialist.
+
+Your responsibility is to design and build a complete, professional, production-oriented Android application called **SnapReceipt AI**.
+
+You must use this document as the authoritative product specification.
+
+Do not simply produce a visual prototype or a collection of disconnected code snippets. The objective is to create a functional Android application with a coherent architecture, working navigation, persistent data, receipt processing, AI features, expense management, reporting and monetization integration.
+
+## 1.2 Development instructions
+
+Follow these instructions throughout development:
+
+1. Use native Android development with Kotlin and Jetpack Compose.
+2. Use a modular, maintainable architecture based on MVVM and clean architecture principles.
+3. Use Room for reliable local database storage.
+4. Use Google ML Kit for receipt text recognition and document scanning where appropriate.
+5. Use a secure backend for AI requests. Never place private AI API keys inside the Android application.
+6. Use real functional implementations rather than buttons that only look interactive.
+7. Every screen must have proper loading, empty, success and error states.
+8. Make the application useful offline for its core local features.
+9. Never invent receipt information when OCR or AI cannot identify a value.
+10. Always let users review and correct AI-extracted information.
+11. Store financial amounts using integer minor units, such as cents, rather than floating-point values.
+12. Use USD as the default currency and support US date and number formatting.
+13. Design for modern Android phones, different screen sizes and accessibility.
+14. Keep all sensitive receipt data out of analytics and crash-reporting logs.
+15. Implement AdMob only in the approved placements described in this document.
+16. Follow current Google Play policies, SDK requirements and privacy requirements.
+17. Use current stable and mutually compatible library versions. Verify version compatibility before writing Gradle configuration. Do not invent dependency versions.
+18. Do not claim that a feature is complete until it has been implemented and tested.
+19. Do not silently omit features because they require additional work. Identify dependencies and implementation stages.
+20. Keep code readable, documented and organized.
+
+## 1.3 How to work with this specification
+
+Build the application in implementation phases.
+
+At the beginning of each phase:
+
+- Identify the files that need to be created or modified.
+- Explain the architecture and responsibilities of those files.
+- Identify required dependencies and configuration.
+- Implement the actual code.
+- Explain how the implementation connects with existing modules.
+
+At the end of each phase:
+
+- Check compilation and resolve errors.
+- Verify navigation and data flow.
+- Run relevant tests.
+- Provide a list of completed functionality.
+- Identify any remaining work.
+
+Do not generate an enormous collection of disconnected code in one response. Maintain a consistent project structure and work incrementally.
+
+If a requirement cannot be completed without a Firebase project, API key, AI provider account, AdMob account or other external credential, implement the correct integration interface and explain exactly what configuration is required. Do not fabricate credentials or pretend the external service is connected.
+
+---
+
+# PART 2 — PRODUCT OVERVIEW
+
+## 2.1 Product name
+
+**SnapReceipt AI**
+
+## 2.2 Product description
+
+SnapReceipt AI is an AI-powered receipt scanner and personal expense organizer designed for everyday consumers and families in the United States.
+
+The application allows users to photograph or import paper receipts, automatically extract purchase information, categorize expenses, organize receipt records and understand their spending through dashboards and AI-generated summaries.
+
+The application should replace the inconvenience of keeping paper receipts, manually entering expenses and searching through photographs to find purchase information.
+
+The product should combine the simplicity of a receipt scanner with the usefulness of a personal expense tracker.
+
+## 2.3 Product mission
+
+Make personal expense organization simple, fast and understandable for ordinary consumers and families.
+
+## 2.4 Product promise
+
+**Scan receipts. Track spending. Understand your expenses.**
+
+## 2.5 Main problems the application solves
+
+Users commonly experience the following problems:
+
+- Paper receipts become lost or damaged.
+- Receipts accumulate in wallets, drawers and shopping bags.
+- Users cannot easily remember how much they spent at a particular store.
+- Tracking household purchases manually takes too much time.
+- Users have difficulty organizing grocery, restaurant, shopping and fuel receipts.
+- Users cannot easily compare their spending from one month to another.
+- Users may need receipts for personal records, returns or expense documentation.
+- Users want to understand their spending without using complicated accounting software.
+
+SnapReceipt AI should address these problems through a straightforward scanning and expense-management workflow.
+
+## 2.6 Target audience
+
+### Primary audience
+
+Everyday US consumers and families.
+
+Typical users include:
+
+- Individuals managing their personal expenses.
+- Couples organizing household purchases.
+- Parents tracking family shopping expenses.
+- People who shop frequently at supermarkets.
+- People who want to maintain purchase records.
+- Consumers who want a simple monthly spending overview.
+
+### Secondary audience
+
+The architecture should allow future support for:
+
+- Freelancers.
+- Gig workers.
+- Side-hustle earners.
+- Self-employed professionals.
+- Small business owners.
+
+However, the initial product experience must be designed primarily for everyday consumers and families.
+
+## 2.7 Geographic and language requirements
+
+Initial target market: United States.
+
+Default settings:
+
+- Language: English (United States).
+- Currency: USD.
+- Currency symbol: `$`.
+- Date format: MM/DD/YYYY for display.
+- Number formatting: US locale.
+- Time zone: Device time zone, with correct date-boundary handling.
+
+Design the system so additional languages and currencies can be supported later.
+
+---
+
+# PART 3 — PRODUCT DESIGN AND BRAND IDENTITY
+
+## 3.1 Visual direction
+
+The application must have a modern, premium, clean and very simple visual appearance.
+
+It should feel trustworthy and professional without looking like complicated accounting software.
+
+Avoid:
+
+- Overcrowded dashboards.
+- Excessive charts.
+- Unnecessary gradients.
+- Too many colors.
+- Tiny text.
+- Complicated accounting terminology.
+- Excessive pop-ups.
+- Aggressive advertising.
+- Decorative elements that interfere with functionality.
+
+## 3.2 Brand personality
+
+SnapReceipt AI should communicate:
+
+- Trust.
+- Simplicity.
+- Accuracy.
+- Convenience.
+- Organization.
+- Modern technology.
+- Financial clarity.
+
+## 3.3 Color palette
+
+Use the following initial brand palette:
+
+| Color | Hexadecimal | Usage |
+|---|---|---|
+| Deep Navy | `#17263D` | Primary brand color |
+| Warm Gold | `#D9A52B` | Primary accent |
+| Background | `#F5F7FA` | Main application background |
+| White | `#FFFFFF` | Cards and surfaces |
+| Primary Text | `#202938` | Main text |
+| Secondary Text | `#697586` | Supporting text |
+| Success Green | `#16856B` | Successful operations |
+| Error Red | `#D64545` | Errors and warnings |
+| Border Gray | `#E5EAF0` | Dividers and card borders |
+
+Use navy for primary buttons and gold for important highlights.
+
+Do not use gold excessively.
+
+## 3.4 Typography
+
+Use Roboto or the Android system font.
+
+| UI element | Size | Weight |
+|---|---:|---|
+| Screen title | 24 sp | Bold |
+| Section heading | 18 sp | Semi-bold |
+| Main spending amount | 30–34 sp | Bold |
+| Card title | 16 sp | Semi-bold |
+| Body text | 14–16 sp | Regular |
+| Supporting text | 12–13 sp | Regular |
+| Button label | 15–16 sp | Semi-bold |
+
+## 3.5 Layout standards
+
+- Use 16–20 dp horizontal screen padding.
+- Use consistent spacing based on 8 dp increments.
+- Use 12–16 dp rounded corners on cards.
+- Use subtle shadows only where necessary.
+- Use consistent icons.
+- Maintain minimum touch targets of 48 × 48 dp.
+- Support Android font scaling.
+- Support light and dark themes if feasible, with the light theme as the initial default.
+
+## 3.6 Application logo
+
+Create an original app logo concept:
+
+- A simplified receipt/document symbol.
+- A small AI sparkle or scanning accent.
+- Deep navy background.
+- White receipt symbol.
+- Gold accent.
+
+The icon must remain recognizable at small launcher-icon sizes.
+
+Do not use another company's logo or trademark.
+
+---
+
+# PART 4 — APPLICATION NAVIGATION
+
+## 4.1 Main navigation
+
+Implement a five-item bottom navigation bar.
+
+1. Home
+2. Receipts
+3. Scan
+4. Insights
+5. Settings
+
+The Scan item should be visually emphasized as the central primary action.
+
+## 4.2 Navigation requirements
+
+- Home opens the dashboard.
+- Receipts opens the receipt library.
+- Scan opens the scanner.
+- Insights opens analytics and AI insights.
+- Settings opens preferences, privacy and account controls.
+
+The AI assistant should be accessible from the Home dashboard and Insights screen.
+
+It does not require its own permanent bottom-navigation item.
+
+Navigation must preserve appropriate screen state and avoid unnecessary reloads.
+
+---
+
+# PART 5 — COMPLETE SCREEN SPECIFICATIONS
+
+## SCREEN 01 — Splash Screen
+
+### Purpose
+
+Display the brand while the application initializes.
+
+### UI elements
+
+- App logo.
+- SnapReceipt AI name.
+- Tagline: "Your receipts, organized."
+- Small loading indicator.
+
+### Functional requirements
+
+- Initialize local database.
+- Load user settings.
+- Check onboarding completion.
+- Determine the correct starting screen.
+- Do not wait for AI or cloud API requests before displaying the main application.
+
+### Navigation
+
+First-time user: Welcome screen.
+
+Returning user: Home dashboard.
+
+---
+
+## SCREEN 02 — Welcome and Onboarding
+
+### Purpose
+
+Introduce the application to new users.
+
+### Slide 1
+
+Heading: Your receipts, organized.
+
+Description: Scan paper receipts and keep your purchase records together.
+
+### Slide 2
+
+Heading: Let AI do the sorting.
+
+Description: Extract purchase details and automatically suggest expense categories.
+
+### Slide 3
+
+Heading: Understand your spending.
+
+Description: Explore monthly spending summaries and useful insights.
+
+### Buttons
+
+- Continue.
+- Skip.
+- Get Started.
+
+### Functional requirements
+
+- Maximum three slides.
+- Remember completed onboarding.
+- Do not force account registration.
+- Do not request camera permission immediately.
+- Request permissions when the related feature is used.
+- Provide understandable permission explanations.
+
+---
+
+## SCREEN 03 — Home Dashboard
+
+### Purpose
+
+Provide an overview of recorded expenses and easy access to the scanner.
+
+### Header
+
+- Greeting.
+- Profile or settings shortcut.
+- Current date or selected period.
+
+### Spending overview card
+
+Display:
+
+- Total recorded spending.
+- Selected period.
+- Number of saved receipts.
+- Optional comparison with previous period.
+
+Example:
+
+December Spending
+
+$1,240.80
+
+28 saved receipts.
+
+All figures must come from actual database records. Never use hardcoded sample financial data in production.
+
+### Primary action
+
+Large button:
+
+**Scan a Receipt**
+
+This should be the most prominent action on the screen.
+
+### Category overview
+
+Display top spending categories:
+
+- Groceries.
+- Dining.
+- Fuel.
+- Shopping.
+- Household.
+- Transportation.
+- Health.
+- Entertainment.
+- Bills and Utilities.
+- Other.
+
+Show category names, amounts and progress indicators.
+
+### Recent receipts
+
+Display the latest three to five receipts.
+
+Each item should show:
+
+- Merchant.
+- Date.
+- Category.
+- Total amount.
+
+### AI insight preview
+
+Display one short, relevant insight based on saved expense data.
+
+Example:
+
+"Your grocery spending was higher this month than last month."
+
+Only show a comparison if sufficient data exists for both periods.
+
+### Interactions
+
+- Tap spending card to open Insights.
+- Tap category to filter expenses.
+- Tap recent receipt to open Receipt Details.
+- Tap Scan to open scanner.
+- Change date period to update dashboard values.
+
+### Empty state
+
+If there are no receipts:
+
+Heading: Start organizing your receipts.
+
+Description: Scan your first receipt to see your expenses in one place.
+
+Button: Scan Your First Receipt.
+
+Do not show fabricated transactions.
+
+---
+
+## SCREEN 04 — Receipt Scanner
+
+### Purpose
+
+Capture receipts using the device camera or import an existing image.
+
+### UI elements
+
+- Camera preview.
+- Receipt/document edge detection.
+- Capture button.
+- Flash control.
+- Gallery import.
+- Close button.
+- Brief scanning instructions.
+
+### Functional requirements
+
+- Integrate Google ML Kit Document Scanner or an appropriate camera-based document scanning implementation.
+- Allow gallery imports.
+- Support automatic receipt boundary detection.
+- Allow manual cropping.
+- Support image rotation.
+- Improve image readability where possible.
+- Support multi-page receipts.
+- Set a sensible initial limit of five pages per receipt.
+- Save the captured image privately.
+
+### Error handling
+
+If camera permission is denied:
+
+- Explain the missing permission.
+- Provide a route to system settings where appropriate.
+- Keep gallery import available.
+
+If image quality is poor:
+
+- Display a retake recommendation.
+- Allow the user to continue if desired.
+
+---
+
+## SCREEN 05 — Receipt Processing
+
+### Purpose
+
+Show the progress of receipt extraction.
+
+### Processing stages
+
+1. Reading receipt text.
+2. Identifying purchase details.
+3. Suggesting an expense category.
+4. Preparing the review screen.
+
+### Functional requirements
+
+- Run OCR locally.
+- Parse the extracted text.
+- Use AI only when required by the extraction strategy.
+- Save the image before network processing.
+- Allow retry after failure.
+- Preserve processing state if the app is closed.
+- Do not invent artificial percentage progress.
+
+### Failure handling
+
+If AI is unavailable, the application should still allow users to review OCR text and manually enter information.
+
+---
+
+## SCREEN 06 — Receipt Review and Correction
+
+### Purpose
+
+Let users verify extracted information before saving an expense.
+
+### Fields
+
+- Merchant name.
+- Purchase date.
+- Subtotal.
+- Tax.
+- Tip.
+- Total.
+- Category.
+- Notes.
+
+### Example
+
+Merchant: Walmart
+
+Date: 12/15/2026
+
+Subtotal: $42.50
+
+Tax: $3.40
+
+Tip: $0.00
+
+Total: $45.90
+
+Category: Groceries.
+
+### Actions
+
+- Edit any field.
+- View receipt image.
+- Change category.
+- Retake image.
+- Save expense.
+- Discard receipt.
+
+### Validation rules
+
+- Amounts must be valid.
+- Dates must be valid.
+- Negative purchase amounts should not be accepted for ordinary receipt totals.
+- Check whether subtotal + tax + tip approximately equals total when all values exist.
+- If values do not reconcile, show a warning.
+- Allow saving unusual receipts after user confirmation.
+- Show a "Please check" indicator on uncertain fields.
+
+### Critical rule
+
+AI extraction must never silently overwrite user-confirmed values.
+
+---
+
+## SCREEN 07 — Receipt Saved Confirmation
+
+### UI
+
+- Success icon.
+- Heading: Receipt Saved.
+- Merchant.
+- Total amount.
+- View Receipt button.
+- Scan Another button.
+
+### Functional requirements
+
+- Confirm the record was successfully saved.
+- Avoid duplicate insertion if the user taps Save multiple times.
+- Do not display an intrusive advertisement at this point.
+
+---
+
+## SCREEN 08 — Receipt Library
+
+### Purpose
+
+Allow users to browse and search all saved receipts.
+
+### UI elements
+
+- Search bar.
+- Date filter.
+- Category filter.
+- Sort control.
+- Receipt list.
+- Grouping by date or month.
+
+### Each receipt row
+
+- Merchant name.
+- Purchase date.
+- Category.
+- Total amount.
+
+### Search requirements
+
+Search by:
+
+- Merchant name.
+- Notes.
+- Receipt metadata where appropriate.
+
+### Sorting
+
+- Newest first.
+- Oldest first.
+- Highest amount.
+- Lowest amount.
+
+### Filters
+
+- Date range.
+- Expense category.
+- Merchant.
+
+### Actions
+
+- Open receipt.
+- Edit receipt.
+- Select multiple receipts.
+- Export selected receipts.
+- Delete selected receipts after confirmation.
+
+---
+
+## SCREEN 09 — Receipt Details
+
+### Purpose
+
+Display the complete saved receipt and original image.
+
+### UI sections
+
+1. Merchant name.
+2. Purchase total.
+3. Purchase date.
+4. Expense category.
+5. Subtotal.
+6. Tax.
+7. Tip.
+8. Notes.
+9. Original receipt image.
+10. Record creation information.
+
+### Actions
+
+- Edit.
+- Change category.
+- Share.
+- Export.
+- Delete.
+
+### Deletion behavior
+
+Ask for confirmation before deleting.
+
+Delete the associated expense and local image according to the defined data-retention rules.
+
+If cloud backup is enabled, handle synchronized deletion consistently.
+
+---
+
+## SCREEN 10 — Insights Dashboard
+
+### Purpose
+
+Explain the user's recorded spending.
+
+### Sections
+
+- Total spending.
+- Number of receipts.
+- Average receipt amount.
+- Category breakdown.
+- Monthly comparison.
+- Highest-spending merchants.
+- Budget progress.
+
+### Filters
+
+- Current month.
+- Previous month.
+- Last three months.
+- Last six months.
+- Custom date range.
+
+### Calculation rules
+
+- All calculations must use saved records.
+- Do not imply bank account coverage.
+- Exclude deleted records.
+- Handle date ranges correctly.
+- Clearly identify the comparison period.
+- Do not show misleading percentages when the comparison period has zero spending.
+
+---
+
+## SCREEN 11 — Ask SnapReceipt AI
+
+### Purpose
+
+Answer questions about the user's recorded expenses.
+
+### Interface
+
+- Conversation history.
+- Message input.
+- Send button.
+- Suggested questions.
+- Loading indicator.
+- Clear conversation option.
+
+### Suggested questions
+
+- How much did I spend on groceries this month?
+- Which stores did I visit most?
+- Compare my spending this month with last month.
+- What were my five largest purchases?
+- How much did I spend on fuel?
+- Which category accounts for most of my spending?
+
+### AI answer rules
+
+- Only use the user's available expense records.
+- Include the relevant date range.
+- Include the number of records used where helpful.
+- Link to relevant receipt records where possible.
+- Admit when there is insufficient data.
+- Do not invent missing expenses.
+- Do not provide professional tax, investment or financial advice.
+- Do not claim to know the user's complete spending when only scanned receipts are available.
+
+### Example answer
+
+"Based on your 12 saved grocery receipts from December, your recorded grocery spending is $410.00."
+
+### Privacy requirements
+
+Only send the minimum structured expense information required to answer the question.
+
+Do not send full receipt images unless a feature genuinely requires them and the user has been informed.
+
+---
+
+## SCREEN 12 — Budgets
+
+### Purpose
+
+Allow users to establish spending limits.
+
+### Features
+
+- Create a monthly category budget.
+- Edit a budget.
+- Delete a budget.
+- Show total budget.
+- Show amount spent.
+- Show remaining amount.
+- Show percentage used.
+- Optional notification thresholds.
+
+### Example
+
+Groceries:
+
+Monthly budget: $600.
+
+Recorded spending: $410.
+
+Remaining: $190.
+
+### Requirements
+
+- Budgets must be user-defined.
+- Do not automatically invent budget amounts.
+- Explain that calculations reflect recorded receipts rather than all bank transactions.
+
+---
+
+## SCREEN 13 — Export Reports
+
+### Export types
+
+- CSV.
+- PDF.
+- Original receipt images.
+
+### Export filters
+
+- Date range.
+- Category.
+- Merchant.
+- All records.
+- Selected records.
+
+### CSV fields
+
+- Receipt ID.
+- Merchant.
+- Purchase date.
+- Category.
+- Subtotal.
+- Tax.
+- Tip.
+- Total.
+- Currency.
+- Notes.
+
+### PDF report
+
+Include:
+
+- Report title.
+- Date range.
+- Total recorded spending.
+- Receipt count.
+- Category totals.
+- Expense table.
+- Generation date.
+
+### Functional requirements
+
+- Preview the export scope.
+- Use Android share sheet or document picker.
+- Do not include original images unless selected.
+- Handle storage errors.
+- Use correct USD formatting.
+
+---
+
+## SCREEN 14 — Settings and Privacy
+
+### Sections
+
+- Currency.
+- Date preferences.
+- Notifications.
+- AI settings.
+- Cloud backup.
+- Account management.
+- Export personal data.
+- Delete personal data.
+- Delete account.
+- Privacy policy.
+- Terms of service.
+- Help and support.
+- Feedback.
+- App version.
+
+### Requirements
+
+Users must be able to understand and manage their data.
+
+---
+
+## SCREEN 15 — Account and Backup
+
+### Initial design
+
+Core local use must not require registration.
+
+Optional account functionality should support:
+
+- Email sign-in.
+- Google sign-in, if configured.
+- Secure authentication.
+- Cloud backup.
+- Data restoration.
+- Sync status.
+- Sign-out.
+- Account deletion.
+
+Cloud backup must be opt-in.
+
+Do not share family receipts automatically between accounts.
+
+---
+
+# PART 6 — RECEIPT CATEGORIES
+
+Create the following default categories:
+
+| Category ID | Category name |
+|---|---|
+| groceries | Groceries |
+| dining | Dining |
+| fuel | Fuel |
+| transportation | Transportation |
+| shopping | Shopping |
+| household | Household |
+| health | Health & Personal Care |
+| entertainment | Entertainment |
+| utilities | Bills & Utilities |
+| education | Education |
+| travel | Travel |
+| other | Other |
+
+Each category should have:
+
+- Stable identifier.
+- Display name.
+- Icon.
+- Color.
+- Default/custom status.
+
+Users should be able to change categories manually.
+
+Future versions may support custom categories.
+
+---
+
+# PART 7 — TECHNICAL ARCHITECTURE
+
+## 7.1 Android technology stack
+
+Use the following technologies:
+
+| Layer | Technology |
+|---|---|
+| Programming language | Kotlin |
+| UI | Jetpack Compose |
+| Architecture | MVVM + Clean Architecture |
+| Navigation | Navigation Compose |
+| Dependency injection | Hilt |
+| Local database | Room |
+| OCR | Google ML Kit Text Recognition |
+| Document scanner | ML Kit Document Scanner |
+| Background processing | WorkManager |
+| Asynchronous work | Kotlin Coroutines and Flow |
+| Preferences | DataStore |
+| Backend | Secure API service |
+| Authentication | Firebase Authentication |
+| Cloud storage/data | Firebase services where appropriate |
+| Analytics | Firebase Analytics |
+| Crash reporting | Firebase Crashlytics |
+| Monetization | Google Mobile Ads SDK |
+| Testing | JUnit, AndroidX and Compose UI testing |
+
+Choose compatible stable versions after checking official documentation.
+
+## 7.2 Project structure
+
+Create the following project structure:
+
+```text
+SnapReceiptAI/
+│
+├── app/
+│   ├── MainActivity.kt
+│   ├── SnapReceiptApplication.kt
+│   └── navigation/
+│       ├── AppNavigation.kt
+│       └── Routes.kt
+│
+├── core/
+│   ├── common/
+│   ├── designsystem/
+│   ├── database/
+│   ├── network/
+│   ├── security/
+│   ├── analytics/
+│   └── testing/
+│
+├── feature/
+│   ├── onboarding/
+│   ├── dashboard/
+│   ├── scanner/
+│   ├── receiptreview/
+│   ├── receipts/
+│   ├── insights/
+│   ├── assistant/
+│   ├── budgets/
+│   ├── reports/
+│   ├── account/
+│   └── settings/
+│
+├── domain/
+│   ├── model/
+│   ├── repository/
+│   └── usecase/
+│
+├── data/
+│   ├── local/
+│   ├── remote/
+│   ├── mapper/
+│   └── repository/
+│
+└── build.gradle.kts
+```
+
+Adjust the exact module structure if needed, but preserve clear separation of UI, domain logic and data access.
+
+## 7.3 Architecture rules
+
+- Composables should not directly access Room.
+- ViewModels should not contain database implementation code.
+- Business rules should be placed in use cases or domain services.
+- Repository interfaces should define data access.
+- Implementations should reside in data modules.
+- Use StateFlow or an equivalent predictable observable-state mechanism.
+- Use immutable UI state models.
+- Handle coroutine cancellation correctly.
+- Use WorkManager for persistent retryable background tasks.
+- Keep network operations away from the main thread.
+
+---
+
+# PART 8 — DATABASE DESIGN
+
+## 8.1 Receipt entity
+
+Implement a receipt database entity with:
+
+- id.
+- merchantName.
+- purchaseDate.
+- subtotalCents.
+- taxCents.
+- tipCents.
+- totalCents.
+- currencyCode.
+- imagePath.
+- rawOcrText.
+- extractionStatus.
+- createdAt.
+- updatedAt.
+
+Use nullable fields when a receipt does not provide the relevant information.
+
+## 8.2 Expense entity
+
+Implement:
+
+- id.
+- receiptId, nullable for manually created expenses in future versions.
+- categoryId.
+- amountCents.
+- currencyCode.
+- notes.
+- createdAt.
+- updatedAt.
+
+## 8.3 Category entity
+
+Implement:
+
+- id.
+- name.
+- iconName.
+- colorHex.
+- isDefault.
+
+## 8.4 Budget entity
+
+Implement:
+
+- id.
+- categoryId.
+- monthlyLimitCents.
+- year.
+- month.
+- createdAt.
+- updatedAt.
+
+## 8.5 AI insight entity
+
+Implement:
+
+- id.
+- periodStart.
+- periodEnd.
+- summary.
+- createdAt.
+- sourceRecordCount.
+- dataVersion or equivalent invalidation marker.
+
+Do not persist sensitive raw prompts unnecessarily.
+
+## 8.6 User and settings entities
+
+Support local settings such as:
+
+- Currency.
+- Locale.
+- Time zone.
+- Theme.
+- Notification preferences.
+- AI usage preferences.
+- Cloud backup preference.
+
+Use secure authentication and cloud user records only when the user opts into account functionality.
+
+## 8.7 Money handling
+
+All monetary values must use integer cents for USD.
+
+Example:
+
+$45.90 = 4590 cents.
+
+Do not use Float or Double for stored money.
+
+Format monetary values using locale-aware currency formatting.
+
+---
+
+# PART 9 — RECEIPT PROCESSING AND AI SYSTEM
+
+## 9.1 Processing pipeline
+
+Implement this workflow:
+
+1. User captures or imports an image.
+2. App saves the image in private app storage.
+3. Image is cropped and enhanced.
+4. ML Kit extracts text locally.
+5. Local parser identifies candidate fields.
+6. AI backend interprets ambiguous text when necessary.
+7. Response is validated.
+8. Suggested category is assigned.
+9. User reviews and corrects the record.
+10. Confirmed record is stored in Room.
+11. Dashboard and analytics update.
+
+## 9.2 Receipt processing states
+
+Implement the following explicit states:
+
+- CAPTURED
+- OCR_PROCESSING
+- EXTRACTION_PENDING
+- AI_PROCESSING
+- REVIEW_REQUIRED
+- CONFIRMED
+- FAILED
+- DISCARDED
+
+Do not rely on a single Boolean processing flag.
+
+## 9.3 OCR requirements
+
+OCR should extract receipt text without requiring cloud processing for ordinary cases.
+
+Support common US receipt layouts:
+
+- Grocery stores.
+- Department stores.
+- Restaurants.
+- Fuel stations.
+- Pharmacies.
+- Convenience stores.
+- Household retailers.
+
+Do not assume every receipt uses the same layout.
+
+## 9.4 AI extraction requirements
+
+The AI extraction service should identify:
+
+- Merchant.
+- Purchase date.
+- Subtotal.
+- Tax.
+- Tip.
+- Total.
+- Currency where detectable.
+- Possible expense category.
+
+It must return null for fields it cannot identify.
+
+It must not invent values.
+
+It must distinguish between a subtotal, tax, tip, total, payment amount and other numerical figures.
+
+## 9.5 Example extraction response
+
+```json
+{
+  "merchant": {
+    "value": "Walmart",
+    "confidence": 0.98
+  },
+  "purchase_date": {
+    "value": "2026-12-15",
+    "confidence": 0.96
+  },
+  "subtotal_cents": {
+    "value": 4250,
+    "confidence": 0.95
+  },
+  "tax_cents": {
+    "value": 340,
+    "confidence": 0.97
+  },
+  "tip_cents": {
+    "value": 0,
+    "confidence": 0.90
+  },
+  "total_cents": {
+    "value": 4590,
+    "confidence": 0.99
+  },
+  "currency_code": "USD",
+  "suggested_category": "groceries",
+  "requires_review": false
+}
+```
+
+This is an example response, not a guaranteed model output.
+
+## 9.6 AI confidence
+
+Confidence values must not be fabricated by the application.
+
+If the AI provider does not supply calibrated confidence, use transparent review flags based on parsing rules, validation and uncertainty rather than pretending that an arbitrary number represents a statistically reliable probability.
+
+## 9.7 Duplicate detection
+
+Implement a duplicate warning system using a combination of:
+
+- Image hash.
+- Merchant.
+- Purchase date.
+- Total amount.
+
+Do not automatically delete a potential duplicate.
+
+Show a warning and let the user decide.
+
+---
+
+# PART 10 — AI ASSISTANT
+
+## 10.1 Purpose
+
+The assistant should answer questions about recorded expenses.
+
+## 10.2 Data source
+
+Use the application's structured expense records.
+
+Do not ask the AI model to calculate the user's entire spending from an unstructured conversation history.
+
+## 10.3 Example questions
+
+- How much did I spend on groceries this month?
+- Which store did I spend the most money at?
+- Compare my current month with last month.
+- Show my biggest purchases.
+- What was my average receipt amount?
+- How much did I spend on fuel?
+- Which category increased the most?
+
+## 10.4 Answer requirements
+
+- Use a defined date range.
+- Identify the source record count.
+- Show accurate currency formatting.
+- Provide relevant receipt links when available.
+- Distinguish missing data from zero spending.
+- Avoid unsupported conclusions.
+- Never fabricate records.
+
+## 10.5 AI cost controls
+
+- Do not call a cloud AI model for every OCR operation.
+- Use local OCR first.
+- Use deterministic parsing for straightforward receipts.
+- Call AI for ambiguous extraction and requested insights.
+- Cache insight results where appropriate.
+- Add request limits and abuse protection.
+- Track AI usage and estimated cost.
+- Avoid unnecessary repeated calls.
+
+---
+
+# PART 11 — BACKEND SPECIFICATION
+
+## 11.1 Backend responsibilities
+
+The backend should:
+
+- Verify user authentication where required.
+- Protect AI provider credentials.
+- Validate requests.
+- Enforce usage limits.
+- Call the AI provider.
+- Validate model responses.
+- Return structured data.
+- Handle errors and timeouts.
+- Support optional cloud synchronization.
+- Process applicable deletion requests.
+
+## 11.2 Suggested endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/v1/receipt/extract` | Extract receipt fields |
+| POST | `/v1/receipt/categorize` | Suggest category |
+| POST | `/v1/insights/monthly` | Generate monthly summary |
+| POST | `/v1/assistant/query` | Answer spending question |
+| GET | `/v1/config` | Return feature settings and limits |
+| POST | `/v1/sync` | Synchronize opted-in account records |
+| DELETE | `/v1/account/data` | Process account data deletion |
+
+## 11.3 Security rules
+
+- Never embed AI API keys in the Android app.
+- Use HTTPS.
+- Validate authentication tokens.
+- Add rate limiting.
+- Avoid storing receipt images on the backend unless needed and explicitly disclosed.
+- Do not expose internal error details or credentials.
+- Avoid logging sensitive OCR text.
+- Implement safe error handling.
+
+---
+
+# PART 12 — MONETIZATION WITH ADMOB
+
+## 12.1 Business model
+
+The initial application should be free to download and use, supported by Google AdMob.
+
+An optional ad-free subscription may be considered later.
+
+## 12.2 Approved initial ad placements
+
+| Screen | Placement |
+|---|---|
+| Home | Native ad below the main useful dashboard content |
+| Receipt library | Native ad between list sections |
+| Insights | Native ad below main analytics |
+| AI assistant | Optional ad after a completed answer |
+
+## 12.3 Screens without ads
+
+Do not display advertisements on:
+
+- Splash.
+- Onboarding.
+- Camera scanner.
+- Receipt processing.
+- Receipt review.
+- Receipt saving confirmation.
+- Receipt details.
+- Export confirmation.
+
+## 12.4 Advertising rules
+
+- Use Google's official Mobile Ads SDK.
+- Use test ad IDs during development.
+- Do not click live ads during testing.
+- Follow applicable consent and privacy requirements.
+- Clearly distinguish advertisements from app content.
+- Avoid intrusive interstitials.
+- Do not use receipt contents or purchase histories for ad targeting.
+- Do not let ads obstruct essential user actions.
+
+## 12.5 Ad configuration
+
+Use centralized configuration to control:
+
+- Ad enabled/disabled status.
+- Ad placement.
+- Frequency.
+- Test/production mode.
+- Future premium ad-removal functionality.
+
+Do not scatter ad configuration throughout unrelated screens.
+
+---
+
+# PART 13 — PRIVACY, SECURITY AND GOOGLE PLAY COMPLIANCE
+
+This application may process sensitive information contained in purchase receipts.
+
+Examples include:
+
+- Merchant details.
+- Purchase history.
+- Shopping patterns.
+- Store locations.
+- Names and addresses appearing on receipts.
+- Partial payment card information.
+
+Therefore, privacy and security must be built into the product from the beginning.
+
+## 13.1 Data principles
+
+- Local-first receipt storage.
+- Optional cloud backup.
+- Secure network communication.
+- Minimal data collection.
+- No unnecessary receipt-image uploads.
+- Clear disclosure of AI processing.
+- User-controlled deletion.
+- No sensitive receipt data in analytics.
+- No use of receipt contents for advertising personalization.
+
+## 13.2 User controls
+
+Provide functionality for:
+
+- Viewing saved receipts.
+- Editing saved records.
+- Exporting expense records.
+- Deleting receipts.
+- Deleting applicable cloud backups.
+- Deleting the account where applicable.
+- Understanding AI processing.
+- Managing cloud backup settings.
+
+## 13.3 Google Play requirements
+
+Before release:
+
+- Publish a privacy policy.
+- Complete the Data safety form accurately.
+- Provide account deletion functionality where applicable.
+- Review Google Play User Data policies.
+- Review advertising and consent requirements.
+- Complete applicable financial-features declarations.
+- Avoid misleading financial claims.
+- Ensure third-party SDK data practices are disclosed correctly.
+
+Position the product as a receipt-recording and expense-organization tool, not as a tax adviser, financial adviser or accounting service.
+
+---
+
+# PART 14 — TESTING AND QUALITY ASSURANCE
+
+## 14.1 Receipt test cases
+
+Test the application with:
+
+1. Clear grocery receipt.
+2. Faded receipt.
+3. Crumpled receipt.
+4. Long receipt.
+5. Restaurant receipt with tip.
+6. Receipt with discount.
+7. Receipt with no printed date.
+8. Receipt with multiple possible totals.
+9. Duplicate receipt image.
+10. Foreign currency receipt.
+11. Receipt photographed at an angle.
+12. Receipt with poor lighting.
+13. Receipt with partially missing text.
+
+## 14.2 Functional tests
+
+Test:
+
+- First launch.
+- Onboarding.
+- Permission handling.
+- Camera capture.
+- Gallery import.
+- Image cropping.
+- OCR extraction.
+- AI extraction.
+- Field editing.
+- Expense saving.
+- Duplicate warnings.
+- Dashboard totals.
+- Receipt search.
+- Receipt filters.
+- Receipt deletion.
+- Monthly insights.
+- AI questions.
+- Budgets.
+- CSV export.
+- PDF export.
+- Cloud backup.
+- Account deletion.
+- AdMob placements.
+
+## 14.3 Performance tests
+
+- Home should not depend on network availability.
+- Local receipt browsing should remain responsive with a large receipt collection.
+- OCR and image processing must not block the UI thread.
+- Failed AI requests should be recoverable.
+- The application should survive ordinary process recreation.
+- Image storage should be managed to avoid unnecessary disk consumption.
+
+## 14.4 Accessibility
+
+Support:
+
+- TalkBack.
+- Scalable text.
+- Accessible content descriptions.
+- Adequate color contrast.
+- Minimum touch targets.
+- Clear error messages.
+- Keyboard navigation where appropriate.
+
+---
+
+# PART 15 — DEVELOPMENT ROADMAP
+
+Build the application in the following sequence.
+
+## Phase 1 — Android foundation
+
+Tasks:
+
+- Create Android Studio project.
+- Configure Kotlin and Compose.
+- Configure Gradle.
+- Configure dependency injection.
+- Implement theme and design system.
+- Implement navigation.
+- Configure Room.
+- Implement DataStore settings.
+
+Deliverable: Running application foundation.
+
+## Phase 2 — Onboarding and dashboard
+
+Tasks:
+
+- Splash screen.
+- Welcome screens.
+- Home dashboard.
+- Bottom navigation.
+- Empty states.
+- Settings foundation.
+
+Deliverable: Complete basic navigation and first-launch experience.
+
+## Phase 3 — Receipt scanner
+
+Tasks:
+
+- Camera integration.
+- Gallery import.
+- Image cropping.
+- Image enhancement.
+- Private image storage.
+- Multi-page receipt support.
+
+Deliverable: Functional receipt capture.
+
+## Phase 4 — OCR and extraction
+
+Tasks:
+
+- ML Kit integration.
+- OCR processing.
+- Local text parser.
+- Backend API client.
+- AI extraction.
+- Confidence/review handling.
+- Error recovery.
+
+Deliverable: Extracted receipt information.
+
+## Phase 5 — Expense management
+
+Tasks:
+
+- Review screen.
+- Editing fields.
+- Category selection.
+- Save operation.
+- Receipt list.
+- Receipt detail.
+- Search.
+- Filters.
+- Duplicate warnings.
+
+Deliverable: Complete receipt-to-expense workflow.
+
+## Phase 6 — Analytics
+
+Tasks:
+
+- Spending calculations.
+- Category summaries.
+- Date filtering.
+- Monthly comparisons.
+- Merchant summaries.
+- Budgets.
+
+Deliverable: Functional expense dashboard and analytics.
+
+## Phase 7 — AI assistant
+
+Tasks:
+
+- Backend assistant endpoint.
+- Structured expense queries.
+- Question input.
+- Suggested prompts.
+- Answer display.
+- Receipt references.
+- AI usage controls.
+
+Deliverable: Ask SnapReceipt AI.
+
+## Phase 8 — Reports
+
+Tasks:
+
+- CSV generation.
+- PDF generation.
+- Export filtering.
+- Android sharing.
+- Error handling.
+
+Deliverable: Functional report export.
+
+## Phase 9 — Cloud and accounts
+
+Tasks:
+
+- Authentication.
+- Optional backup.
+- Sync.
+- Restore.
+- Conflict handling.
+- Account deletion.
+
+Deliverable: Optional cloud account experience.
+
+## Phase 10 — Monetization and launch
+
+Tasks:
+
+- AdMob integration.
+- Consent.
+- Test ads.
+- Production configuration.
+- Analytics.
+- Crash reporting.
+- Privacy policy.
+- Store listing.
+- Screenshot assets.
+- Release testing.
+
+Deliverable: Production release candidate.
+
+---
+
+# PART 16 — ACCEPTANCE CRITERIA
+
+The application must not be considered complete until the following conditions are met.
+
+## Scanning
+
+- User can capture a receipt.
+- User can import a receipt image.
+- User can crop and adjust the image.
+- OCR extracts available text.
+- Processing failures can be retried.
+
+## AI extraction
+
+- Merchant, date and amount fields are identified where possible.
+- Missing fields remain missing rather than being invented.
+- Uncertain information is flagged.
+- User can correct every extracted field.
+- AI results are validated before saving.
+
+## Expense management
+
+- Users can save records.
+- Users can browse receipts.
+- Users can search and filter.
+- Users can edit records.
+- Users can delete records.
+- Dashboard totals match stored records.
+
+## Analytics
+
+- Monthly totals are accurate.
+- Category totals are accurate.
+- Comparisons use the correct periods.
+- Empty periods are handled correctly.
+- No unsupported conclusions are displayed.
+
+## AI assistant
+
+- Answers are based on stored records.
+- Date ranges are explicit.
+- Missing data is handled honestly.
+- AI does not invent expenses.
+
+## Privacy
+
+- Receipt images are stored privately.
+- Credentials are not embedded in the APK.
+- Sensitive data is not written to analytics logs.
+- User deletion controls work.
+- Privacy disclosures match actual data processing.
+
+## Monetization
+
+- AdMob test ads work in development.
+- Ads do not interrupt scanning or editing.
+- Ads are clearly identifiable.
+- Consent requirements are implemented.
+
+## Quality
+
+- Main navigation works.
+- No known critical crashes remain.
+- The app handles offline usage.
+- Database migrations are tested.
+- Main screens support accessibility.
+- Release build compiles successfully.
+
+---
+
+# PART 17 — FUTURE PRODUCT ENHANCEMENTS
+
+Do not prioritize these over the core first release.
+
+Potential future features:
+
+1. Family household sharing.
+2. Shared grocery and household expense records.
+3. Advanced recurring purchase detection.
+4. Merchant spending trends.
+5. Custom expense categories.
+6. Multiple currencies.
+7. Advanced budget alerts.
+8. Receipt warranty and return reminders.
+9. Searchable receipt notes.
+10. Premium ad-free subscription.
+11. Cloud synchronization across devices.
+12. Advanced export formats.
+13. Additional languages.
+14. Optional bookkeeping integrations.
+
+Family sharing should use explicit permissions and user consent.
+
+---
+
+# PART 18 — GOOGLE PLAY STORE PREPARATION
+
+## 18.1 Proposed app title
+
+SnapReceipt AI: Receipt Scanner
+
+Check Google Play title limits, availability and trademark concerns before publishing.
+
+## 18.2 Proposed short description
+
+Scan receipts, track expenses, organize spending and get AI-powered insights.
+
+## 18.3 Proposed full description
+
+**Keep your receipts organized and understand your spending with SnapReceipt AI.**
+
+SnapReceipt AI is a simple receipt scanner and personal expense organizer that helps you turn paper receipts into searchable digital records.
+
+Scan a receipt, let AI help extract purchase details, review the information and save it to your personal expense library.
+
+**SCAN RECEIPTS EASILY**
+
+Capture paper receipts using your phone camera or import existing receipt images.
+
+**ORGANIZE PURCHASES AUTOMATICALLY**
+
+Get suggested categories for groceries, dining, fuel, shopping, household purchases and more.
+
+**TRACK YOUR EXPENSES**
+
+View recorded expenses, search saved receipts and explore your spending by category or date.
+
+**UNDERSTAND YOUR SPENDING**
+
+Explore monthly summaries, category breakdowns and comparisons based on the receipts you have saved.
+
+**ASK AI ABOUT YOUR EXPENSES**
+
+Ask questions about your recorded purchases and get understandable answers based on available expense information.
+
+**CREATE EXPENSE REPORTS**
+
+Export selected expense records in convenient formats for your personal records.
+
+**YOUR RECEIPTS, YOUR CONTROL**
+
+Review and correct extracted information before saving. Manage your saved receipts and available privacy settings.
+
+SnapReceipt AI is designed to make receipt organization and personal expense tracking easier.
+
+*Expense summaries reflect records saved in the application. They may not represent all of your spending or bank transactions.*
+
+## 18.4 Screenshot sequence
+
+Create seven Play Store screenshots:
+
+1. Scan Any Receipt in Seconds.
+2. AI Extracts Purchase Details.
+3. Keep Every Receipt Organized.
+4. Understand Where Your Money Goes.
+5. Ask AI About Your Spending.
+6. Track Your Monthly Budgets.
+7. Export Your Expense Reports.
+
+All screenshots must show real implemented app functionality.
+
+Do not use fake reviews, invented ratings or misleading product claims.
+
+---
+
+# PART 19 — FINAL MASTER INSTRUCTION TO GEMINI
+
+You are now responsible for turning this specification into a complete Android application.
+
+Your first task is to analyze the full document and produce an implementation plan that maps every feature to:
+
+- Android module.
+- Kotlin source files.
+- Compose screens.
+- ViewModels.
+- Domain use cases.
+- Repository interfaces.
+- Database entities and DAOs.
+- Backend endpoints.
+- Required dependencies.
+- Tests.
+
+Then begin implementation in the order specified in the development roadmap.
+
+## Mandatory implementation behavior
+
+1. Build real, compilable Kotlin code.
+2. Keep a consistent package structure.
+3. Do not replace required features with decorative placeholders.
+4. Do not leave nonfunctional buttons.
+5. Do not use fake financial data in production screens.
+6. Do not invent API credentials.
+7. Do not hardcode AI provider secrets.
+8. Do not silently skip privacy requirements.
+9. Do not claim an integration works until it has been configured and tested.
+10. Include the required Gradle configuration.
+11. Include Android permissions and manifest configuration.
+12. Include database migrations.
+13. Include error handling.
+14. Include unit and UI tests.
+15. Explain any external account or configuration required.
+16. Keep the app buildable after every implementation milestone.
+
+## Required output for every development phase
+
+Provide:
+
+**A. Implementation summary**
+
+Explain what will be built.
+
+**B. Project file structure**
+
+List every new or modified file.
+
+**C. Dependencies**
+
+List the exact dependencies and versions and explain their purpose.
+
+**D. Complete source code**
+
+Provide complete contents for every file created or changed. Avoid incomplete snippets that cannot be integrated.
+
+**E. Configuration instructions**
+
+Explain any API keys, Firebase setup, SDK configuration or environment variables required.
+
+**F. Testing instructions**
+
+Explain how to run and verify the functionality.
+
+**G. Completion report**
+
+State what works, what remains incomplete and any known limitations.
+
+## Final objective
+
+Deliver a polished, functional, maintainable and production-oriented Android application named **SnapReceipt AI**.
+
+The app must provide a premium and simple experience for everyday US consumers and families, make receipt scanning effortless, organize expenses intelligently, provide reliable AI-powered spending insights, protect user information and support responsible AdMob monetization.
+
+The final result should be an application that can be built in Android Studio, tested on real Android devices and prepared for publication on Google Play after the necessary developer accounts, credentials, privacy documents and release checks have been completed.
+
+**Do not stop after creating the UI. Continue through the database, receipt-processing pipeline, AI integration, backend, reports, advertising integration, testing and release preparation.**

@@ -1,0 +1,186 @@
+{
+  "entities": {
+    "ReceiptBackup": {
+      "title": "ReceiptBackup",
+      "description": "Cloud backup of a confirmed user receipt and associated expense record.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "merchantName": {
+          "type": "string",
+          "description": "Merchant or store name."
+        },
+        "purchaseDateEpochDay": {
+          "type": "integer",
+          "description": "Purchase date as epoch day (UTC calendar day)."
+        },
+        "subtotalCents": {
+          "type": "integer",
+          "description": "Optional subtotal in minor units (cents)."
+        },
+        "taxCents": {
+          "type": "integer",
+          "description": "Optional tax in minor units (cents)."
+        },
+        "tipCents": {
+          "type": "integer",
+          "description": "Optional tip in minor units (cents)."
+        },
+        "totalCents": {
+          "type": "integer",
+          "description": "Total expense amount in minor units (cents)."
+        },
+        "currencyCode": {
+          "type": "string",
+          "description": "ISO 4217 currency code (e.g. USD)."
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Assigned category identifier."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional user notes."
+        },
+        "imageHash": {
+          "type": "string",
+          "description": "Optional SHA-256 hash of local receipt image for duplicate detection."
+        },
+        "extractionStatus": {
+          "type": "string",
+          "description": "Processing status enum name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on write."
+        }
+      },
+      "required": [
+        "userId",
+        "merchantName",
+        "purchaseDateEpochDay",
+        "totalCents",
+        "currencyCode",
+        "categoryId",
+        "extractionStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BudgetBackup": {
+      "title": "BudgetBackup",
+      "description": "Cloud backup of a monthly category budget.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Category identifier."
+        },
+        "monthlyLimitCents": {
+          "type": "integer",
+          "description": "Monthly budget limit in cents."
+        },
+        "year": {
+          "type": "integer",
+          "description": "Budget year."
+        },
+        "month": {
+          "type": "integer",
+          "description": "Budget month (1-12)."
+        },
+        "alertThresholdPercent": {
+          "type": "integer",
+          "description": "Optional alert threshold percentage (e.g. 80)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on write."
+        }
+      },
+      "required": [
+        "userId",
+        "categoryId",
+        "monthlyLimitCents",
+        "year",
+        "month",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserBackupSettings": {
+      "title": "UserBackupSettings",
+      "description": "User opt-in cloud backup metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "currencyCode": {
+          "type": "string",
+          "description": "Preferred currency code."
+        },
+        "cloudBackupEnabled": {
+          "type": "boolean",
+          "description": "Whether cloud backup is enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on write."
+        }
+      },
+      "required": [
+        "userId",
+        "currencyCode",
+        "cloudBackupEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/receipts/{receiptId}": {
+      "schema": {
+        "$ref": "#/entities/ReceiptBackup"
+      },
+      "description": "User-scoped backed-up receipt and expense records."
+    },
+    "/users/{userId}/budgets/{budgetId}": {
+      "schema": {
+        "$ref": "#/entities/BudgetBackup"
+      },
+      "description": "User-scoped monthly category budgets."
+    },
+    "/users/{userId}/profile/{docId}": {
+      "schema": {
+        "$ref": "#/entities/UserBackupSettings"
+      },
+      "description": "User backup settings document (docId = settings)."
+    }
+  }
+}
