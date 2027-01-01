@@ -19,3 +19,14 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Preserve Kotlinx Serialization classes & Navigation Compose @Serializable routes
+-keepattributes *Annotation*,InnerClasses
+-keepclassmembers class kotlinx.serialization.json.** { *** Companion; }
+-keepclasseswithmembers class kotlinx.serialization.json.** { kotlinx.serialization.KSerializer serializer(...); }
+-keep,includedescriptorclasses class com.example.navigation.** { *; }
+
+# Preserve Firestore DTOs and domain models
+-keep class com.example.data.remote.firebase.** { *; }
+-keep class com.example.domain.model.** { *; }
+

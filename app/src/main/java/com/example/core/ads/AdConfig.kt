@@ -6,9 +6,12 @@ import com.example.BuildConfig
 import com.example.R
 import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.RequestConfiguration
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 enum class AdPlacement {
     HOME_DASHBOARD,
@@ -35,15 +38,18 @@ object AdConfig {
         _adsEnabled.value = !adsRemovedByUser
         if (initialized || adsRemovedByUser) return
         initialized = true
-        try {
-            val requestConfig = RequestConfiguration.Builder()
-                .build()
-            MobileAds.setRequestConfiguration(requestConfig)
-            MobileAds.initialize(context.applicationContext) { status ->
-                Log.d(TAG, "MobileAds initialized (testMode=${BuildConfig.DEBUG}): ${status.adapterStatusMap.keys}")
+        val appContext = context.applicationContext
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val requestConfig = RequestConfiguration.Builder()
+                    .build()
+                MobileAds.setRequestConfiguration(requestConfig)
+                MobileAds.initialize(appContext) { status ->
+                    Log.d(TAG, "MobileAds initialized (testMode=${BuildConfig.DEBUG}): ${status.adapterStatusMap.keys}")
+                }
+            } catch (t: Throwable) {
+                Log.w(TAG, "MobileAds initialization deferred/unavailable: ${t.message}")
             }
-        } catch (e: Exception) {
-            Log.w(TAG, "MobileAds initialization deferred/unavailable: ${e.message}")
         }
     }
 

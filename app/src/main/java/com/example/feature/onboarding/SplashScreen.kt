@@ -23,8 +23,11 @@ import com.example.R
 import com.example.core.designsystem.BrandLogoMark
 import com.example.data.local.datastore.SettingsDataStore
 import com.example.data.local.db.SnapReceiptDatabase
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
 fun SplashScreen(
@@ -35,13 +38,21 @@ fun SplashScreen(
 ) {
     LaunchedEffect(Unit) {
         // Initialize local database & read onboarding flag without waiting on any network/AI request
-        SnapReceiptDatabase.seedDefaultCategories(database.categoryDao())
-        val settings = settingsDataStore.settingsFlow.first()
-        delay(450L)
-        if (settings.onboardingCompleted) {
-            onNavigateToHome()
-        } else {
-            onNavigateToOnboarding()
+        val onboardingCompleted = withTimeoutOrNull(1_500L) {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    SnapReceiptDatabase.seedDefaultCategories(database.categoryDao())
+                }
+                settingsDataStore.settingsFlow.first().onboardingCompleted
+            }.getOrDefault(false)
+        } ?: false
+        delay(350L)
+        withContext(Dispatchers.Main.immediate) {
+            if (onboardingCompleted) {
+                onNavigateToHome()
+            } else {
+                onNavigateToOnboarding()
+            }
         }
     }
 

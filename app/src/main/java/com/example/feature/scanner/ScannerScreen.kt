@@ -154,25 +154,37 @@ fun ScannerScreen(
         }
     }
 
+    fun launchPhotoPickerSafely() {
+        runCatching {
+            photoPickerLauncher.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
+        }
+    }
+
     fun launchDocumentScanner() {
         val activity = context.findActivity() ?: return
-        val options = GmsDocumentScannerOptions.Builder()
-            .setGalleryImportAllowed(true)
-            .setPageLimit(5 - state.pages.size)
-            .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
-            .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
-            .build()
-        val scanner = GmsDocumentScanning.getClient(options)
-        scanner.getStartScanIntent(activity)
-            .addOnSuccessListener { intentSender ->
-                docScannerLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
-            }
-            .addOnFailureListener {
-                // Fall back to standard Photo Picker if Google Play Services Document Scanner is unavailable
-                photoPickerLauncher.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                )
-            }
+        runCatching {
+            val options = GmsDocumentScannerOptions.Builder()
+                .setGalleryImportAllowed(true)
+                .setPageLimit(5 - state.pages.size)
+                .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
+                .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
+                .build()
+            val scanner = GmsDocumentScanning.getClient(options)
+            scanner.getStartScanIntent(activity)
+                .addOnSuccessListener { intentSender ->
+                    runCatching {
+                        docScannerLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
+                    }.onFailure { launchPhotoPickerSafely() }
+                }
+                .addOnFailureListener {
+                    // Fall back to standard Photo Picker if Google Play Services Document Scanner is unavailable
+                    launchPhotoPickerSafely()
+                }
+        }.onFailure {
+            launchPhotoPickerSafely()
+        }
     }
 
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
@@ -452,11 +464,7 @@ fun ScannerScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     OutlinedButton(
-                        onClick = {
-                            photoPickerLauncher.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                            )
-                        },
+                        onClick = { launchPhotoPickerSafely() },
                         enabled = !state.isBusy && state.canAddMorePages,
                         modifier = Modifier
                             .height(52.dp)

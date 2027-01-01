@@ -2,9 +2,11 @@ package com.example.data.local.datastore
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -12,9 +14,14 @@ import com.example.core.common.DateFormatter
 import com.example.domain.model.ThemeMode
 import com.example.domain.model.UserSettings
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
-private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "snapreceipt_settings")
+private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "snapreceipt_settings",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
+)
 
 class SettingsDataStore(private val context: Context) {
 
@@ -34,7 +41,11 @@ class SettingsDataStore(private val context: Context) {
         val LAST_CLOUD_SYNC_MILLIS = stringPreferencesKey("last_cloud_sync_millis")
     }
 
-    val settingsFlow: Flow<UserSettings> = context.settingsDataStore.data.map { prefs ->
+    val settingsFlow: Flow<UserSettings> = context.settingsDataStore.data
+        .catch { e ->
+            if (e is IOException) emit(emptyPreferences()) else throw e
+        }
+        .map { prefs ->
         val currentMonthKey = DateFormatter.currentYearMonthKey()
         val storedMonthKey = prefs[Keys.AI_QUOTA_MONTH_KEY] ?: currentMonthKey
         val requests = if (storedMonthKey == currentMonthKey) {
